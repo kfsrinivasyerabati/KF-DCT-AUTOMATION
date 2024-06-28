@@ -18,7 +18,6 @@ import org.testng.Assert;
 
 import com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter;
 import com.kfdct.utils.ExcelReader;
-import com.kfdct.utils.Filters;
 import com.kfdct.utils.Utilities;
 import com.kfdct.webdriverManager.DriverManager;
 
@@ -32,7 +31,6 @@ public class CommonObjectPage {
 	WebDriverWait wait = DriverManager.getWait();
 	Utilities utils = new Utilities();
 	String landingPage_txt;
-	Filters filter = new Filters();
 	String buttonname = "Export";
 	ExcelReader reader = new ExcelReader();
 	List<String> downloadReader_list = new ArrayList<String>();

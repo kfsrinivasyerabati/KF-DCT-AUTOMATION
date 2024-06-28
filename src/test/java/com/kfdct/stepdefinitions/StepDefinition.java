@@ -4,15 +4,13 @@ import java.io.IOException;
 
 import org.openqa.selenium.WebDriver;
 import org.testng.Assert;
-
 import com.kfdct.manager.PageObjectManager;
 import com.kfdct.webdriverManager.DriverManager;
-
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-
+import io.cucumber.java.en.But;
 public class StepDefinition extends DriverManager{
 
 	PageObjectManager derivedPage = new PageObjectManager();
@@ -38,7 +36,6 @@ public class StepDefinition extends DriverManager{
 	@Then("^Verify the landing page$")
 	public void verify_the_landing_page() throws Throwable {
 		derivedPage.getLoginPage().verify_the_landing_page();
-
 	}
 	
 	@Given("^Click on the menu item$")
@@ -49,6 +46,6 @@ public class StepDefinition extends DriverManager{
 	@Then("^Navigate to the KF-Pay page$")
 	public void navigate_to_the_kfpay_page() throws Throwable {
 		derivedPage.getLoginPage().navigate_to_the_kfpay_page();
-
 	}
+	
 }

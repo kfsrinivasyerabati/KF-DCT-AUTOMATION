@@ -10,7 +10,7 @@ import io.cucumber.testng.CucumberOptions;
 @CucumberOptions(
 		
 		features = "src/test/resources/Feature",
-				tags = "@KFDctsmoketest and not @KFDctRegression",
+				tags = "@KFDCTsmoketest and not @KFDCTRegression",
 
 		glue = {"com.kfdct.stepdefinitions"},
 		plugin = {"com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:" }

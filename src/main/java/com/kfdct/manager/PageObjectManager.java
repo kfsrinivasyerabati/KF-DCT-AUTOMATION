@@ -8,12 +8,9 @@ public class PageObjectManager {
 	
 	LoginPage loginPage;
 	
-	
 	public LoginPage getLoginPage() throws IOException{
 		return (loginPage==null) ? loginPage = new LoginPage() : loginPage;
 	}
-	
-
 	
 	
 }
