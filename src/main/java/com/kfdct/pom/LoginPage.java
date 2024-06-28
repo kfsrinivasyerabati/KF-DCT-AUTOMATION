@@ -72,13 +72,13 @@ public class LoginPage {
 	public void verify_the_landing_page() throws InterruptedException {
 		try {
 			String text = utils.readText(landingPage, driver);
-			utils.delaySeconds(4);
+			TimeUnit.SECONDS.sleep(4);
 			//System.out.println(r);
 			String obj = "Dashboard";
 			Assert.assertEquals(obj, text);
 			ExtentCucumberAdapter.addTestStepLog("Login Successfully with the "+CommonVariable.USERNAME);	
 			LOGGER.info("Verified the landing page Sucessfully");
-			utils.delaySeconds(2);
+			TimeUnit.SECONDS.sleep(2);
 			
 		} catch (Exception e) {
 
@@ -94,7 +94,7 @@ public class LoginPage {
 			wait.until(ExpectedConditions.elementToBeClickable(submitBtn)).click();
 			// Test.log(Status.INFO, "Login Start Time -
 			// "+Utility.currentDateTime());
-			utils.delaySeconds(6);
+			TimeUnit.SECONDS.sleep(6);
 		} catch (Exception e) {
 
 			e.printStackTrace();
@@ -104,7 +104,7 @@ public class LoginPage {
 
 	public void click_on_the_menu_item() {
 		try {
-			utils.delaySeconds(5);
+			TimeUnit.SECONDS.sleep(5);
 			/*
 			 * JavascriptExecutor executor = (JavascriptExecutor) driver;
 			 * executor.executeScript("arguments[0].click();", (homeMenuBtn));
@@ -133,12 +133,12 @@ public class LoginPage {
 
 	public void closeBrowser() {
 		try {
-			utils.delaySeconds(5);
+			TimeUnit.SECONDS.sleep(5);
 			utils.jsClick(driver, userProfile);
 			utils.jsClick(driver, userLogout);
 			//wait.until(ExpectedConditions.elementToBeClickable(userProfile)).click();
 			//wait.until(ExpectedConditions.elementToBeClickable(userLogout)).click();
-			utils.delaySeconds(3);
+			TimeUnit.SECONDS.sleep(3);
 			driver.close();
 			driver.quit();
 		} catch (Exception e) {
@@ -176,11 +176,11 @@ public class LoginPage {
 
 	public void closeBrowser1() {
 		try {
-			utils.delaySeconds(5);
+			TimeUnit.SECONDS.sleep(5);
 
 			wait.until(ExpectedConditions.elementToBeClickable(hmeLogo)).click();
 			wait.until(ExpectedConditions.elementToBeClickable(hmeLogout)).click();
-			utils.delaySeconds(3);
+			TimeUnit.SECONDS.sleep(3);
 
 			driver.close();
 		} catch (Exception e) {
