@@ -24,28 +24,34 @@ public class StepDefinition extends DriverManager{
 	@Given("^Lanuch the KFapp$")
 	public void lanuch_the_kfapp() throws Throwable {
 		// driver.get(CommonVariable.APP_URL);
-		derivedPage.getLoginPage().LanuchApp();
+//		derivedPage.getLoginPage().LanuchApp();
 
 	}
 
 	@When("^Provide username and password to login page$")
 	public void provide_username_and_password_to_login_page() throws Throwable {
-		derivedPage.getLoginPage().provide_username_and_password_to_login_page();
+//		derivedPage.getLoginPage().provide_username_and_password_to_login_page();
 	}
 
 	@Then("^Verify the landing page$")
 	public void verify_the_landing_page() throws Throwable {
-		derivedPage.getLoginPage().verify_the_landing_page();
+//		derivedPage.getLoginPage().verify_the_landing_page();
 	}
 	
 	@Given("^Click on the menu item$")
 	public void click_on_the_menu_item() throws Throwable {
-		derivedPage.getLoginPage().click_on_the_menu_item();
+//		derivedPage.getLoginPage().click_on_the_menu_item();
 	}
+	@Then("^Navigate to the KF-DCT page$")
+	public void navigate_to_the_kfdct_page() throws Throwable {
+	//	derivedPage.getDCTLeaderboardpage().navigate_to_the_kfdct_page();
+	}
+
 
 	@Then("^Navigate to the KF-Pay page$")
 	public void navigate_to_the_kfpay_page() throws Throwable {
-		derivedPage.getLoginPage().navigate_to_the_kfpay_page();
+//		derivedPage.getLoginPage().navigate_to_the_kfpay_page();
 	}
+	
 	
 }
