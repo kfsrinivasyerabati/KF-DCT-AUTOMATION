@@ -50,6 +50,9 @@ public class LoginPage {
 	
 	@FindBy(xpath = "//*[span[@transform='uppercase']]/div/div[1] //*[text()='Pay']")
 	WebElement payBtn;
+	
+	@FindBy(xpath = "//*[span[@transform='uppercase']]/div/div[2]//*[text()='Data Submission']")
+	WebElement DCTBtn;
 
 	@FindBy(xpath = "//*[@id='globalHeader']/header/div[1]/div/div[3]/div[1]")
 	WebElement userProfile;
@@ -116,7 +119,14 @@ public class LoginPage {
 			utils.jsClick(driver,homeMenuBtn1 );
 		}
 	}
-
+ 
+	public void navigate_to_the_KFDCT_page() {
+		try {
+		utils.jsClick(driver, DCTBtn);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
 	public void navigate_to_the_kfpay_page() {
 		try {
 			utils.jsClick(driver, payBtn);
