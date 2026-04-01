@@ -12,5 +12,4 @@ public class CommonVariable {
 	public static String PRODEUURL;
 	public static String ENVIRONMENT;
 	public static String PRODCNURL;
-	
 }

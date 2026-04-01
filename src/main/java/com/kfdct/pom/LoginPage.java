@@ -7,6 +7,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Logger;
 import org.junit.Assert;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -33,19 +34,19 @@ public class LoginPage {
 	WebDriverWait wait = DriverManager.getWait();
 	Utilities utils = new Utilities();
 
-	@FindBy(xpath = "//input[@type='email']")
+	@FindBy(xpath = "//input[@id='email-input']")
 	WebElement userNameTxt;
 
-	@FindBy(xpath = "//input[@type='password']")
+	@FindBy(xpath = "//input[@id='password-input']")
 	WebElement passwordTxt;
 
-	@FindBy(xpath = "//button[@type='submit']")
+	@FindBy(xpath = "//*[@id='submit-button']")
 	WebElement submitBtn;
 
-	@FindBy(xpath = "//img[@class='menu-icon pc-pointer']")
+	@FindBy(xpath = "//*[@id='menu-alt1-icon']")
 	WebElement homeMenuBtn;
 	
-	@FindBy(xpath = "//*[*[contains(text(),'Hi, ')]]/div[2]/img")
+	@FindBy(xpath = "//*[@id='menu-alt1-icon']")
 	WebElement homeMenuBtn1;
 	
 	@FindBy(xpath = "//*[span[@transform='uppercase']]/div/div[1] //*[text()='Pay']")
@@ -53,6 +54,9 @@ public class LoginPage {
 	
 	@FindBy(xpath = "//*[span[@transform='uppercase']]/div/div[2]//*[text()='Data Submission']")
 	WebElement DCTBtn;
+	
+	@FindBy(xpath = "//*[@id='nav-menu-item-562a3eb6-c158-4da1-b904-e0442328ddf0']/span[2]")
+	WebElement OnboardingBtn;
 
 	@FindBy(xpath = "//*[@id='globalHeader']/header/div[1]/div/div[3]/div[1]")
 	WebElement userProfile;
@@ -68,6 +72,15 @@ public class LoginPage {
 
 	@FindBy(xpath = "//*[contains(text(),'Logout')]")
 	WebElement hmeLogout;
+	
+	@FindBy(xpath = "//*[@id='search-client-input-search']")
+	WebElement clientsearch;
+	
+	@FindBy (xpath = "//*[@id='truste-consent-button']/span")
+	WebElement AcceptAll;
+	
+	@FindBy(xpath = "//*[@id='client-e010af97-8796-4ff2-998a-1d5b46ffdebc']")
+	WebElement CLM1;
 	
 	By landingPage = By.xpath("//div[@class='menu-item ng-star-inserted']");
 
@@ -103,22 +116,22 @@ public class LoginPage {
 			e.printStackTrace();
 		}
 
-	}
+	//}
 
-	public void click_on_the_menu_item() {
-		try {
-			utils.delaySeconds(5);
+	//public void click_on_the_menu_item() {
+	//	try {
+	//		utils.delaySeconds(5);
 			/*
 			 * JavascriptExecutor executor = (JavascriptExecutor) driver;
 			 * executor.executeScript("arguments[0].click();", (homeMenuBtn));
 			 */
 			// wait.until(ExpectedConditions.elementToBeClickable(homeMenuBtn)).click();
-			utils.jsClick(driver, homeMenuBtn);
+		//	utils.jsClick(driver, homeMenuBtn);
 
-		} catch (Exception e) {
-			utils.jsClick(driver,homeMenuBtn1 );
+		//} catch (Exception e) {
+		//	utils.jsClick(driver,homeMenuBtn1 );
 		}
-	}
+	//}
  
 	public void navigate_to_the_KFDCT_page() {
 		try {
@@ -127,6 +140,14 @@ public class LoginPage {
 			e.printStackTrace();
 		}
 	}
+//	public void navigate_to_the_Onboarding_page() {
+//		try {
+//		utils.jsClick(driver, OnboardingBtn);
+//		} catch (Exception e) {
+//			e.printStackTrace();
+//		}
+//	}
+	
 	public void navigate_to_the_kfpay_page() {
 		try {
 			utils.jsClick(driver, payBtn);
@@ -163,11 +184,12 @@ public class LoginPage {
 		try {
 			
 			wait.until(ExpectedConditions.elementToBeClickable(userNameTxt)).sendKeys(CommonVariable.USERNAME);
-			utils.jsClick(driver, nxtBtn);
+			utils.jsClick(driver, submitBtn);
 			ExtentCucumberAdapter.addTestStepLog(CommonVariable.USERNAME);
 			
 			TimeUnit.SECONDS.sleep(1);
 			wait.until(ExpectedConditions.elementToBeClickable(passwordTxt)).sendKeys(CommonVariable.PASSWORD);
+			
 			
 			try {
 				utils.jsClick(driver, submitBtn);
@@ -181,8 +203,87 @@ public class LoginPage {
 			e.printStackTrace();
 			Assert.fail(e.getMessage());
 		}
-
+	
 	}
+	public void click_on_client_search() {
+      try {
+			
+			wait.until(ExpectedConditions.elementToBeClickable(clientsearch)).click();
+			wait.until(ExpectedConditions.elementToBeClickable(clientsearch)).sendKeys("CLM Test Company 1");
+			
+			TimeUnit.SECONDS.sleep(1);
+
+			
+			try {
+				utils.jsClick(driver, CLM1);
+			}catch(Exception e) {
+				utils.delaySeconds(5);
+				wait.until(ExpectedConditions.elementToBeClickable(CLM1)).click();
+				}
+	  } catch (Exception e) {
+		e.printStackTrace();
+	}
+	}
+	public void click_on_Accept_All() {
+		      try {
+					
+					wait.until(ExpectedConditions.elementToBeClickable(AcceptAll)).click();
+					
+					TimeUnit.SECONDS.sleep(1);
+
+					
+					try {
+						utils.jsClick(driver, AcceptAll);
+					}catch(Exception e) {
+						utils.delaySeconds(2);
+						wait.until(ExpectedConditions.elementToBeClickable(AcceptAll)).click();
+						}
+			  } catch (Exception e) {
+				e.printStackTrace();
+			}
+				
+			}
+	
+public void Click_on_the_menu_item() {
+    try {
+			
+			//wait.until(ExpectedConditions.elementToBeClickable(homeMenuBtn)).click();
+			
+			TimeUnit.SECONDS.sleep(4);
+
+			
+			try {
+				utils.jsClick(driver, homeMenuBtn);
+			}catch(Exception e) {
+				utils.delaySeconds(2);
+				wait.until(ExpectedConditions.elementToBeClickable(homeMenuBtn)).click();
+				}
+	  } catch (Exception e) {
+		e.printStackTrace();
+	}
+}	
+
+public void Click_on_the_onboarding_page() {
+	      try {
+				
+				//wait.until(ExpectedConditions.elementToBeClickable(OnboardingBtn)).click();
+				
+				TimeUnit.SECONDS.sleep(2);
+
+				
+				try {
+					utils.jsClick(driver, OnboardingBtn);
+				}catch(Exception e) {
+					utils.delaySeconds(2);
+					wait.until(ExpectedConditions.elementToBeClickable(OnboardingBtn)).click();
+					}
+		  } catch (Exception e) {
+			e.printStackTrace();
+		}
+			
+		
+	}
+
 
 	public void closeBrowser1() {
 		try {
@@ -258,5 +359,6 @@ public class LoginPage {
 			e.printStackTrace();
 		}
 	}
+	
 
 }

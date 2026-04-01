@@ -1,16 +1,25 @@
 @KFDCTsmoketest
-Feature: Onboarding Create subsidiary
+Feature: OnboardingCreatesubsidiary
 
   @KFDCTOnboardingCreatesubsidiary
-    Scenario: Create a subsidiary in Onboarding
-   // Given Navigate to the KFDCT Page
-  //  And Click on Onboarding
- //   When Navigate to KFOnboarding Page
-//    Then Verify Onboarding landing page 
- //   And Click on Create Subsidiary
- //   Then Provide the Subsidiary title <Subsidiaryname>
- //   And Provide Global Revenue <Revenue>
- //   And Provide Global Employees<Employees>
-    
-
-  
+  Scenario: Create a subsidiary in Onboarding
+    Given Click on the Add Subsidiary
+    Then Add Subsidairy Name
+    Then Add Total Global Employees
+    Then Select Industry
+    Then Select Sector
+    Then Select Segment
+    Then Click on Continue1
+    Then Add Total Global Revenue
+    Then Select Revenue from International operations
+    Then Select Business scope
+    Then Click on Continue2
+    Then Select Country
+    Then Select Map Organization
+    Then Select NoMatch
+    Then Provide Revenue
+    Then Provide Headcount
+    Then Click on Continue2
+    Then Click on Continue to Review
+    Then Click on Finish Review
+    Then Click on Leaderboard
