@@ -20,6 +20,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter;
 import com.kfdct.utils.Utilities;
 import com.kfdct.utils.common.CommonVariable;
+import com.kfdct.utils.common.VariableManager;
 import com.kfdct.webdriverManager.DriverManager;
 
 public class Onboarding {
@@ -131,7 +132,7 @@ public class Onboarding {
 	      try {
 				
 				wait.until(ExpectedConditions.elementToBeClickable(Subsidiaryorgname)).click();
-				wait.until(ExpectedConditions.elementToBeClickable(Subsidiaryorgname)).sendKeys("Sub test 13032026B");
+				wait.until(ExpectedConditions.elementToBeClickable(Subsidiaryorgname)).sendKeys("Sub test 08042026A");
 				
 				TimeUnit.SECONDS.sleep(2);
 
@@ -579,5 +580,26 @@ public class Onboarding {
     			} 
         catch (Exception e) {
     		e.printStackTrace();}
-}}
-	
+}
+
+	/**
+	 * Clicks Sign out using the XPath in {@code config.properties} key {@code onboardingSignOutXpath}.
+	 */
+	public void Click_Sign_Out() {
+		try {
+			String xpath = VariableManager.getConfigProperty("onboardingSignOutXpath", "").trim();
+			if (xpath.isEmpty()) {
+				Assert.fail("Set onboardingSignOutXpath in config.properties (full XPath to the Sign out control).");
+			}
+			TimeUnit.SECONDS.sleep(2);
+			((JavascriptExecutor) driver).executeScript("window.scrollTo(0, 0);");
+			wait.until(ExpectedConditions.elementToBeClickable(By.xpath(xpath))).click();
+			TimeUnit.SECONDS.sleep(2);
+		} catch (AssertionError e) {
+			throw e;
+		} catch (Exception e) {
+			e.printStackTrace();
+			Assert.fail("Unable to click sign out: " + e.getMessage());
+		}
+	}
+}

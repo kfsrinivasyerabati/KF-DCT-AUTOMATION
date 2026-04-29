@@ -29,4 +29,12 @@ public class VariableManager {
 		CommonVariable.PRODCNURL = config.getProperty("ProdCNUrl");
 		}
 
+	/**
+	 * Reads a key from the loaded {@code config.properties} classpath resource.
+	 */
+	public static String getConfigProperty(String key, String defaultValue) {
+		String value = config.getProperty(key);
+		return value != null ? value : defaultValue;
+	}
+
 }
