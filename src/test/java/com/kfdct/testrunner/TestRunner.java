@@ -10,7 +10,10 @@ import io.cucumber.testng.CucumberOptions;
 
 @CucumberOptions(
 		
-		features = "src/test/resources/Feature",
+		// Explicit order: 003 must run after 002 (directory scan order is not guaranteed).
+		features = { "src/test/resources/Feature/001LoginAndNavigate.feature",
+				"src/test/resources/Feature/002OnboardingCreatesubsidiary.feature",
+				"src/test/resources/Feature/003PayUserLoginAndNavigate.feature" },
 				//tags = "@KFDctLoginNavigate or @KFDCTOnboardingCreatesubsidiary",
 				tags = "@KFDCTsmoketest",
 	

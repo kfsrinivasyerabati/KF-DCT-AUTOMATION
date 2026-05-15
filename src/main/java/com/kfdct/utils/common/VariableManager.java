@@ -22,19 +22,13 @@ public class VariableManager {
 		CommonVariable.BROWSER = config.getProperty("browser");
 		CommonVariable.USERNAME = config.getProperty("username");
 		CommonVariable.PASSWORD = config.getProperty("password");
+		CommonVariable.PAY_USERNAME = config.getProperty("payUsername");
+		CommonVariable.PAY_PASSWORD = config.getProperty("payPassword");
 		CommonVariable.TESTURL = config.getProperty("TestUrl");
 		CommonVariable.STAGEURL = config.getProperty("StageUrl");
 		CommonVariable.PRODEUURL = config.getProperty("ProdEUUrl");
 		CommonVariable.PRODUSURL = config.getProperty("ProdUSUrl");
 		CommonVariable.PRODCNURL = config.getProperty("ProdCNUrl");
 		}
-
-	/**
-	 * Reads a key from the loaded {@code config.properties} classpath resource.
-	 */
-	public static String getConfigProperty(String key, String defaultValue) {
-		String value = config.getProperty(key);
-		return value != null ? value : defaultValue;
-	}
 
 }

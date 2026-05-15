@@ -41,4 +41,5 @@ Feature: Add Subsidiary to Organization
     And the user clicks the "Finish Review" button
     Then the user should be redirected to the leaderboard
     And the new subsidiary should be visible in the leaderboard
+    And the user clicks on the menu dropdown
     And the user signs out of the application

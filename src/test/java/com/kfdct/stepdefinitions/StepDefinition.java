@@ -34,6 +34,38 @@ public class StepDefinition extends DriverManager {
 		derivedPage.getLoginPage().provide_username_and_password_to_login_page();
 	}
 
+	@When("^Provide pay user username and password to login page$")
+	public void provide_pay_user_username_and_password_to_login_page() throws Throwable {
+		derivedPage.getPayUserLogin().provide_pay_user_username_and_password_to_login_page();
+	}
+
+	// ===== Pay user flow (003PayUserLoginAndNavigate.feature) — steps call {@link com.kfdct.pom.PayUserLogin} =====
+
+	@Given("^Lanuch the KFapp for pay user$")
+	public void lanuch_the_kfapp_for_pay_user() throws Throwable {
+		derivedPage.getPayUserLogin().launch_kf_app_for_pay_user();
+	}
+
+	@Then("^Click on client Search for pay user$")
+	public void click_on_client_search_for_pay_user() throws Throwable {
+		derivedPage.getPayUserLogin().click_on_client_search_for_pay_user();
+	}
+
+	@Then("^Click on Accept All for pay user$")
+	public void click_on_Accept_All_for_pay_user() throws Throwable {
+		derivedPage.getPayUserLogin().click_on_Accept_All_for_pay_user();
+	}
+
+	@Then("^Click on the menu item for pay user$")
+	public void click_on_the_menu_item_for_pay_user() throws Throwable {
+		derivedPage.getPayUserLogin().Click_on_the_menu_item_for_pay_user();
+	}
+
+	@Then("^Click on the onboarding page for pay user$")
+	public void click_on_the_onboarding_page_for_pay_user() throws Throwable {
+		derivedPage.getPayUserLogin().Click_on_the_onboarding_page_for_pay_user();
+	}
+
 	@Then("^Click on Accept All$")
 	public void click_on_Accept_All() throws Throwable {
 		derivedPage.getLoginPage().click_on_Accept_All();
@@ -203,6 +235,11 @@ public class StepDefinition extends DriverManager {
 	@And("the new subsidiary should be visible in the leaderboard")
 	public void the_new_subsidiary_should_be_visible_in_the_leaderboard() {
 		System.out.println("New subsidiary is visible in the leaderboard");
+	}
+
+	@And("the user clicks on the menu dropdown")
+	public void the_user_clicks_on_the_menu_dropdown() throws Throwable {
+		derivedPage.getOnboarding().Click_on_Menu_Dropdown();
 	}
 
 	@And("the user signs out of the application")

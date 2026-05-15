@@ -1,5 +1,6 @@
 package com.kfdct.pom;
 import java.io.IOException;
+import java.time.Duration;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
@@ -12,6 +13,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -19,8 +21,6 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter;
 import com.kfdct.utils.Utilities;
-import com.kfdct.utils.common.CommonVariable;
-import com.kfdct.utils.common.VariableManager;
 import com.kfdct.webdriverManager.DriverManager;
 
 public class Onboarding {
@@ -109,7 +109,21 @@ public class Onboarding {
     
     @FindBy(xpath = "//*[@id='leaderboard_link']")
     WebElement Leaderboard;
-    
+
+	/** Profile / header menu (opens before Sign out). Adjust xpath in this class if the UI changes. */
+	@FindBy(xpath = "//*[@id='chevron-down-icon']")
+	WebElement headerMenuDropdown;
+
+	/** Sign out control (after menu is open). Adjust xpath in this class if the UI changes. */
+	@FindBy(xpath = "//*[@id='nav-profile-signout']/span")
+	WebElement signOut;
+
+	/** Full-page overlay that blocks clicks after navigation (e.g. after leaderboard). */
+	private static final By BLOCKING_LOADER = By.cssSelector("div.blocking-loader");
+	private static final By HEADER_MENU_CHEVRON = By.xpath("//*[@id='chevron-down-icon']");
+	/** Parent anchor for sign-out; use for "menu open?" checks (child span can be zero-sized). */
+	private static final By PROFILE_SIGN_OUT = By.xpath("//*[@id='nav-profile-signout']");
+
     public void Click_on_the_Add_Subsidiary() {
         try {
         	TimeUnit.SECONDS.sleep(10);
@@ -132,7 +146,7 @@ public class Onboarding {
 	      try {
 				
 				wait.until(ExpectedConditions.elementToBeClickable(Subsidiaryorgname)).click();
-				wait.until(ExpectedConditions.elementToBeClickable(Subsidiaryorgname)).sendKeys("Sub test 08042026A");
+				wait.until(ExpectedConditions.elementToBeClickable(Subsidiaryorgname)).sendKeys("Sub test 01052026V");
 				
 				TimeUnit.SECONDS.sleep(2);
 
@@ -576,6 +590,8 @@ public class Onboarding {
     			wait.until(ExpectedConditions.elementToBeClickable(Leaderboard)).click();
     			
     			TimeUnit.SECONDS.sleep(2);
+    			waitUntilBlockingLoaderInvisible();
+    			dismissNotificationOrGoogleAllowPromptIfPresent();
 
     			} 
         catch (Exception e) {
@@ -583,20 +599,161 @@ public class Onboarding {
 }
 
 	/**
-	 * Clicks Sign out using the XPath in {@code config.properties} key {@code onboardingSignOutXpath}.
+	 * Clicks an in-page "Allow" on notification / consent prompts (e.g. after leaderboard). Safe no-op if absent.
 	 */
-	public void Click_Sign_Out() {
-		try {
-			String xpath = VariableManager.getConfigProperty("onboardingSignOutXpath", "").trim();
-			if (xpath.isEmpty()) {
-				Assert.fail("Set onboardingSignOutXpath in config.properties (full XPath to the Sign out control).");
+	private void dismissNotificationOrGoogleAllowPromptIfPresent() {
+		By[] allowLocators = new By[] {
+				By.xpath("//button[normalize-space()='Allow']"),
+				By.xpath("//button[contains(., 'Allow') and contains(., 'otif')]"),
+				By.xpath("//*[@role='dialog' or @role='alertdialog']//button[contains(.,'Allow')]"),
+				By.xpath("//*[contains(@class,'notification')]//button[contains(.,'Allow')]") };
+		for (By by : allowLocators) {
+			try {
+				WebDriverWait shortWait = new WebDriverWait(driver, Duration.ofSeconds(3));
+				WebElement el = shortWait.until(ExpectedConditions.elementToBeClickable(by));
+				if (el.isDisplayed()) {
+					utils.jsClick(driver, el);
+					TimeUnit.SECONDS.sleep(1);
+					return;
+				}
+			} catch (Exception ignored) {
+				// try next locator
 			}
-			TimeUnit.SECONDS.sleep(2);
+		}
+	}
+
+	/**
+	 * Opens profile menu. Tries the clickable parent of the chevron, JS click, and Actions; waits until Sign out
+	 * is actually clickable (panel open).
+	 */
+	public void Click_on_Menu_Dropdown() {
+		try {
+			driver.switchTo().defaultContent();
 			((JavascriptExecutor) driver).executeScript("window.scrollTo(0, 0);");
-			wait.until(ExpectedConditions.elementToBeClickable(By.xpath(xpath))).click();
-			TimeUnit.SECONDS.sleep(2);
+
+			By[] menuTriggers = new By[] { By.xpath("//*[@id='chevron-down-icon']/ancestor::button[1]"),
+					By.xpath("//*[@id='chevron-down-icon']/ancestor::a[1]"), HEADER_MENU_CHEVRON,
+					By.xpath("//*[@id='chevron-down-icon']/parent::*") };
+
+			for (int attempt = 0; attempt < 25; attempt++) {
+				tryWaitUntilBlockingLoaderInvisible(35);
+
+				for (By triggerBy : menuTriggers) {
+					List<WebElement> nodes = driver.findElements(triggerBy);
+					for (WebElement raw : nodes) {
+						WebElement menu = raw;
+						try {
+							if (!menu.isDisplayed()) {
+								continue;
+							}
+							((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});",
+									menu);
+							TimeUnit.MILLISECONDS.sleep(300);
+							try {
+								new WebDriverWait(driver, Duration.ofSeconds(8))
+										.until(ExpectedConditions.elementToBeClickable(menu));
+								menu.click();
+							} catch (org.openqa.selenium.StaleElementReferenceException stale) {
+								continue;
+							} catch (Exception clickErr) {
+								try {
+									utils.jsClick(driver, menu);
+								} catch (Exception jsErr) {
+									new Actions(driver).moveToElement(menu).pause(Duration.ofMillis(150)).click()
+											.perform();
+								}
+							}
+							TimeUnit.MILLISECONDS.sleep(500);
+							if (profileMenuDropdownOpen(15)) {
+								return;
+							}
+						} catch (org.openqa.selenium.StaleElementReferenceException e) {
+							continue;
+						} catch (Exception ignored) {
+							// try next candidate
+						}
+					}
+				}
+
+				try {
+					WebDriverWait shortPresence = new WebDriverWait(driver, Duration.ofSeconds(10));
+					WebElement chev = shortPresence
+							.until(ExpectedConditions.presenceOfElementLocated(HEADER_MENU_CHEVRON));
+					new Actions(driver).moveToElement(chev).pause(Duration.ofMillis(200)).click().perform();
+					TimeUnit.MILLISECONDS.sleep(500);
+					if (profileMenuDropdownOpen(15)) {
+						return;
+					}
+				} catch (Exception ignored) {
+					// next attempt
+				}
+
+				TimeUnit.MILLISECONDS.sleep(600);
+			}
+			Assert.fail("Unable to open menu dropdown after retries (Sign out did not become clickable).");
 		} catch (AssertionError e) {
 			throw e;
+		} catch (Exception e) {
+			e.printStackTrace();
+			Assert.fail("Unable to open menu dropdown: " + e.getMessage());
+		}
+	}
+
+	/** True while any {@code div.blocking-loader} is still displayed (handles multiple / stale nodes). */
+	private boolean isAnyBlockingLoaderVisible(WebDriver d) {
+		for (WebElement el : d.findElements(BLOCKING_LOADER)) {
+			try {
+				if (el.isDisplayed()) {
+					return true;
+				}
+			} catch (org.openqa.selenium.StaleElementReferenceException e) {
+				// next poll will re-find
+			}
+		}
+		return false;
+	}
+
+	/** Waits until no blocking loader is visible (uses the same timeout as {@link DriverManager#getWait()}). */
+	private void waitUntilBlockingLoaderInvisible() {
+		wait.until(d -> !isAnyBlockingLoaderVisible(d));
+	}
+
+	/**
+	 * Best-effort loader wait for header actions: avoids tying menu open to the full 160s global wait when a
+	 * loader node stays in the DOM.
+	 */
+	private void tryWaitUntilBlockingLoaderInvisible(int maxSeconds) {
+		try {
+			new WebDriverWait(driver, Duration.ofSeconds(maxSeconds)).until(d -> !isAnyBlockingLoaderVisible(d));
+		} catch (org.openqa.selenium.TimeoutException e) {
+			System.out.println(
+					"Onboarding: blocking-loader still visible after " + maxSeconds + "s; attempting header menu.");
+		}
+	}
+
+	private boolean profileMenuDropdownOpen(int waitSeconds) {
+		try {
+			new WebDriverWait(driver, Duration.ofSeconds(waitSeconds))
+					.until(ExpectedConditions.elementToBeClickable(PROFILE_SIGN_OUT));
+			return true;
+		} catch (Exception e) {
+			return false;
+		}
+	}
+
+	/** Clicks Sign out (opens profile menu first if {@link #headerMenuDropdown} is used in the feature). */
+	public void Click_Sign_Out() {
+		try {
+			waitUntilBlockingLoaderInvisible();
+			TimeUnit.SECONDS.sleep(1);
+			((JavascriptExecutor) driver).executeScript("window.scrollTo(0, 0);");
+			WebElement out = wait.until(ExpectedConditions.elementToBeClickable(PROFILE_SIGN_OUT));
+			try {
+				utils.jsClick(driver, out);
+			} catch (Exception e) {
+				out.click();
+			}
+			TimeUnit.SECONDS.sleep(2);
 		} catch (Exception e) {
 			e.printStackTrace();
 			Assert.fail("Unable to click sign out: " + e.getMessage());

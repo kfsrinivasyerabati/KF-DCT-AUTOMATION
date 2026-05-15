@@ -82,6 +82,9 @@ public class LoginPage {
 	@FindBy(xpath = "//*[@id='client-e010af97-8796-4ff2-998a-1d5b46ffdebc']")
 	WebElement CLM1;
 	
+	@FindBy(xpath = "//*[@id='client-c1d6ad1a-4025-440c-bad0-86b1b9b30af4']")
+	WebElement CLM2;
+
 	By landingPage = By.xpath("//div[@class='menu-item ng-star-inserted']");
 
 

@@ -1,8 +1,9 @@
 package com.kfdct.webdriverManager;
 
 import java.io.File;
-import java.net.URL;
+import java.net.URI;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -75,10 +76,13 @@ public class DriverManager {
 				prefs.put("profile.default_content_setting_values.automatic_downloads", 1);
 				// Turns off download prompt
 				prefs.put("download.prompt_for_download", false);
+				// 1 = allow site notifications without the Chrome "Allow / Block" prompt for typical builds
+				prefs.put("profile.default_content_setting_values.notifications", Integer.valueOf(1));
 				// options.setPageLoadStrategy(PageLoadStrategy.EAGER);
 				// Launching browser with desired capabilities
 				driver = new ChromeDriver(options);
-				
+				grantChromeNotificationPermissionsForConfiguredUrls();
+
 				LOGGER.info("chrome launched successfully");
 				break;
 
@@ -96,6 +100,7 @@ public class DriverManager {
 			default:
 				WebDriverManager.chromedriver().setup();
 				driver = new ChromeDriver();
+				grantChromeNotificationPermissionsForConfiguredUrls();
 				LOGGER.info("chrome launched successfully");
 				break;
 			}
@@ -106,6 +111,47 @@ public class DriverManager {
 
 		} catch (Exception e) {
 
+		}
+	}
+
+	/**
+	 * Grants the Notifications permission via Chrome DevTools so the OS/Chrome prompt does not block
+	 * automation after pages like the leaderboard. Uses {@link CommonVariable} login URLs.
+	 */
+	private static void grantChromeNotificationPermissionsForConfiguredUrls() {
+		if (!(driver instanceof ChromeDriver)) {
+			return;
+		}
+		ChromeDriver chrome = (ChromeDriver) driver;
+		String[] candidates = new String[] { CommonVariable.TESTURL, CommonVariable.STAGEURL,
+				CommonVariable.PRODEUURL, CommonVariable.PRODUSURL, CommonVariable.PRODCNURL };
+		for (String raw : candidates) {
+			if (raw == null) {
+				continue;
+			}
+			String url = raw.trim();
+			if (url.isEmpty() || url.startsWith("//")) {
+				continue;
+			}
+			try {
+				String normalized = url.split("\\?")[0];
+				if (!normalized.toLowerCase().startsWith("http")) {
+					continue;
+				}
+				URI uri = URI.create(normalized);
+				String host = uri.getHost();
+				if (host == null || host.isEmpty()) {
+					continue;
+				}
+				int port = uri.getPort();
+				String origin = uri.getScheme() + "://" + host + (port > 0 ? (":" + port) : "");
+				Map<String, Object> params = new HashMap<>();
+				params.put("origin", origin);
+				params.put("permissions", Collections.singletonList("notifications"));
+				chrome.executeCdpCommand("Browser.grantPermissions", params);
+			} catch (Exception e) {
+				LOGGER.warn("Could not grant notification permission for URL: " + url, e);
+			}
 		}
 	}
 
